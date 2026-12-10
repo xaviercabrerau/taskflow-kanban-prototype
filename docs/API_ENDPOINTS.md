@@ -4,7 +4,7 @@
 `src/app/api/**/route.ts` file).
 
 This file documents **every** route handler that exists in `src/app/api`. There are
-**31 route files**. If a route is not listed here, it does not exist.
+**32 route files**. If a route is not listed here, it does not exist.
 
 > **Migration note:** the production host used in the examples (`https://task.conto.ec`)
 > belongs to the current account. If the project moves to another GitHub/Vercel/Supabase
@@ -363,10 +363,13 @@ integrations that do not want to speak JSON-RPC. Auth and rate limiting live in
 
 ## `GET /api/v1/tasks`
 
-- **Backing RPC:** `mcp_list_tasks(p_token)`.
-- **Parameters:** none.
-- **Response `200`:** `{ "tasks": [ ... ] }` (RPC-shaped rows).
-- **Errors:** `400` RPC error · `401` · `429`.
+- **Backing RPC:** `mcp_list_tasks(p_token)`, or `mcp_find_tasks_by_external_id(p_token, p_external_ticket_id)`
+  when `external_ticket_id` is given.
+- **Parameters:** `external_ticket_id` (query, optional, 1–200 chars, trimmed) — only the task
+  linked to that external ticket/case. The id is unique per tenant, so the list has 0 or 1 rows.
+- **Response `200`:** `{ "tasks": [ ... ] }` (RPC-shaped rows; the lookup also returns
+  `external_ticket_id` and `updated_at`).
+- **Errors:** `400` RPC error or empty `external_ticket_id` · `401` · `429`.
 
 ## `POST /api/v1/tasks`
 
@@ -391,8 +394,18 @@ integrations that do not want to speak JSON-RPC. Auth and rate limiting live in
 - **Response `200`:** `{ "ok": true }`
 - **Errors:** `400` · `401` · `429`.
 
-> There is **no** `PATCH /api/v1/tasks/[id]` and no filtering by `external_ticket_id`.
-> See the status note in [`plans/2026-09-03-crm-integration-design.md`](./plans/2026-09-03-crm-integration-design.md).
+## `PATCH /api/v1/tasks/[id]`
+
+- **Backing RPC:** `mcp_update_task` (scope `tasks:write`, permission `task.update` on the task's board).
+- **Parameters:** `id` (path, UUID). **Body:** any of
+  `{ "title": "...", "description": "...", "priority": "low|medium|high|urgent", "due_date": "YYYY-MM-DD" }`.
+  At least one field; unknown fields are rejected. Fields left out are unchanged; a field
+  cannot be cleared through the API.
+- **Response `200`:** `{ "ok": true }`
+- **Errors:** `400` invalid body / RPC error · `401` · `429`.
+
+Together with `GET ?external_ticket_id=`, this closes point 5 of
+[`plans/2026-09-03-crm-integration-design.md`](./plans/2026-09-03-crm-integration-design.md).
 
 ---
 
