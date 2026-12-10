@@ -2042,8 +2042,32 @@ export type Database = {
           title: string
         }[]
       }
+      mcp_find_tasks_by_external_id: {
+        Args: { p_external_ticket_id: string; p_token: string }
+        Returns: {
+          board_name: string
+          column_label: string
+          due_date: string
+          external_ticket_id: string
+          id: string
+          priority: string
+          title: string
+          updated_at: string
+        }[]
+      }
       mcp_move_task: {
         Args: { p_column_label: string; p_task_id: string; p_token: string }
+        Returns: undefined
+      }
+      mcp_update_task: {
+        Args: {
+          p_description?: string
+          p_due_date?: string
+          p_priority?: string
+          p_task_id: string
+          p_title?: string
+          p_token: string
+        }
         Returns: undefined
       }
       my_permissions: { Args: { bid: string }; Returns: string[] }

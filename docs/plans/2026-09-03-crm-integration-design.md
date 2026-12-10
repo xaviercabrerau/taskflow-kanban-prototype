@@ -41,7 +41,9 @@ Estado (al escribirse): Diseño validado — pendiente de implementación
 >
 > ### Pendiente
 >
-> - **Punto 5 de la base común: no está hecho.** `/api/v1/tasks` sigue sin soportar
+> - **Punto 5 de la base común: hecho el 2026-12-10** (`GET /api/v1/tasks?external_ticket_id=` y
+>   `PATCH /api/v1/tasks/[id]`, migración `20261210160000_mcp_external_ticket_lookup_and_update.sql`).
+>   Texto anterior: **no está hecho.** `/api/v1/tasks` sigue sin soportar
 >   filtrar ni actualizar por `external_ticket_id` — `GET` delega en `mcp_list_tasks`
 >   sin parámetros de filtro y no hay `PATCH`. Un integrador externo no puede hacer
 >   upsert por ticket a través de la API v1; hoy la única vía de upsert es
