@@ -1,0 +1,39 @@
+name: Pruebas y build
+
+# Tipos, pruebas y build en cada PR y en main. El lint corre pero no bloquea:
+# hoy hay 8 errores anteriores de react-hooks/set-state-in-effect. Al
+# corregirlos, quitar `continue-on-error`.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # Valores de relleno: el build los exige, pero no se conecta a nada.
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npm test -- --ci
+      - run: npm run lint
+        continue-on-error: true
+      - run: npm run build
