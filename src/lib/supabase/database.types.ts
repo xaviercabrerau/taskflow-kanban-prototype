@@ -2016,8 +2016,23 @@ export type Database = {
           org_role: string
         }[]
       }
+      mcp_add_attachment: {
+        Args: {
+          p_file_name: string
+          p_mime_type: string
+          p_size_bytes: number
+          p_storage_path: string
+          p_task_id: string
+          p_token: string
+        }
+        Returns: string
+      }
       mcp_add_comment: {
         Args: { p_body: string; p_task_id: string; p_token: string }
+        Returns: string
+      }
+      mcp_attachment_prepare: {
+        Args: { p_task_id: string; p_token: string }
         Returns: string
       }
       mcp_create_task: {
