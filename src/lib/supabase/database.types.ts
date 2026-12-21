@@ -448,6 +448,8 @@ export type Database = {
       }
       comments: {
         Row: {
+          whatsapp_sent_at: string | null
+          whatsapp_error: string | null
           author_id: string | null
           body: string
           created_at: string
@@ -460,6 +462,8 @@ export type Database = {
           task_id: string
         }
         Insert: {
+          whatsapp_sent_at?: string | null
+          whatsapp_error?: string | null
           author_id?: string | null
           body: string
           created_at?: string
@@ -472,6 +476,8 @@ export type Database = {
           task_id: string
         }
         Update: {
+          whatsapp_sent_at?: string | null
+          whatsapp_error?: string | null
           author_id?: string | null
           body?: string
           created_at?: string
@@ -1542,6 +1548,7 @@ export type Database = {
       }
       tasks: {
         Row: {
+          whatsapp_phone: string | null
           assignee_name: string | null
           assignee_user_id: string | null
           board_id: string
@@ -1572,6 +1579,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          whatsapp_phone?: string | null
           assignee_name?: string | null
           assignee_user_id?: string | null
           board_id: string
@@ -1602,6 +1610,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          whatsapp_phone?: string | null
           assignee_name?: string | null
           assignee_user_id?: string | null
           board_id?: string
@@ -2034,6 +2043,34 @@ export type Database = {
       mcp_attachment_prepare: {
         Args: { p_task_id: string; p_token: string }
         Returns: string
+      }
+      mcp_whatsapp_link: {
+        Args: { p_phone: string; p_task_id: string; p_token: string }
+        Returns: undefined
+      }
+      mcp_whatsapp_mark: {
+        Args: { p_comment_id: string; p_error?: string; p_token: string }
+        Returns: undefined
+      }
+      mcp_whatsapp_outbox: {
+        Args: { p_token: string }
+        Returns: {
+          comment_id: string
+          created_at: string
+          external_ticket_id: string
+          message: string
+          phone: string
+          task_id: string
+        }[]
+      }
+      mcp_whatsapp_status: {
+        Args: { p_phone: string; p_token: string }
+        Returns: {
+          column_key: string
+          external_ticket_id: string
+          paused: boolean
+          task_id: string
+        }[]
       }
       mcp_create_task: {
         Args: {
