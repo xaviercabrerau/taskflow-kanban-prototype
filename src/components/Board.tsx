@@ -519,10 +519,12 @@ export default function Board() {
         )}
 
         <div className="board" onMouseMove={handleBoardMouseMove} onMouseLeave={clear}>
-          {state.columns.map((col) => (
+          {state.columns.map((col, index) => (
             <Column
               key={col.id}
               column={col}
+              isFirst={index === 0}
+              isLast={index === state.columns.length - 1}
               tasks={tasksByColumn.get(col.id) ?? []}
               onOpenTask={handleOpenTask}
               onAddTask={handleAddTask}

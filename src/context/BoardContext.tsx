@@ -41,6 +41,7 @@ import {
   deleteTaskRemote,
   nextPosition,
   insertColumn,
+  updateColumnOrder,
 } from "@/lib/supabase/board-repo";
 import { applyTaskMove } from "@/lib/board-move";
 import { fetchMembers, inviteMemberByEmail, type OrgMember } from "@/lib/supabase/members-repo";
@@ -75,6 +76,7 @@ interface BoardContextValue {
   moveTask: (taskId: string, toColumnId: string, toIndex: number) => void;
   addTask: (columnId: string, task: Task) => void;
   addColumn: (label: string) => Promise<{ ok: boolean; message: string }>;
+  moveColumn: (columnId: string, direction: -1 | 1) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
   updateTask: (task: Task) => void;
@@ -476,6 +478,30 @@ export function BoardProvider({ children }: { children: ReactNode }) {
     [supabase, state.columns]
   );
 
+  const moveColumn = useCallback(
+    (columnId: string, direction: -1 | 1) => {
+      const board = boardRef.current;
+      if (!board) return;
+      const from = state.columns.findIndex((c) => c.id === columnId);
+      const to = from + direction;
+      if (from < 0 || to < 0 || to >= state.columns.length) return;
+      const columns = [...state.columns];
+      const [moved] = columns.splice(from, 1);
+      columns.splice(to, 0, moved);
+      setState((prev) => ({ ...prev, columns }));
+      updateColumnOrder(
+        supabase,
+        board.boardId,
+        columns.map((c) => c.id)
+      ).catch((err) => {
+        console.error("No se pudo guardar el orden de las columnas (¿falta el permiso board.manage?):", err);
+        pushToast("No se pudo guardar el orden de las columnas, se restauró.");
+        reloadCurrentBoard();
+      });
+    },
+    [supabase, state.columns, reloadCurrentBoard, pushToast]
+  );
+
   const updateTask = useCallback(
     (task: Task) => {
       setState((prev) => ({ ...prev, tasks: { ...prev.tasks, [task.id]: task } }));
@@ -589,6 +615,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
       moveTask,
       addTask,
       addColumn,
+      moveColumn,
       searchQuery,
       setSearchQuery,
       updateTask,
@@ -619,6 +646,7 @@ export function BoardProvider({ children }: { children: ReactNode }) {
       moveTask,
       addTask,
       addColumn,
+      moveColumn,
       searchQuery,
       setSearchQuery,
       updateTask,

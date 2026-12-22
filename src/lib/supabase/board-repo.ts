@@ -179,6 +179,24 @@ function slugifyColumnKey(label: string): string {
   return `${base}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+/**
+ * Guarda el orden de las columnas de un tablero: cada id queda con su
+ * posición en la lista como order_index. RLS exige board.manage.
+ */
+export async function updateColumnOrder(
+  supabase: TypedClient,
+  boardId: string,
+  orderedColumnIds: string[]
+): Promise<void> {
+  const results = await Promise.all(
+    orderedColumnIds.map((id, index) =>
+      supabase.from("board_columns").update({ order_index: index }).eq("id", id).eq("board_id", boardId)
+    )
+  );
+  const failed = results.find((r) => r.error);
+  if (failed?.error) throw failed.error;
+}
+
 export async function insertColumn(
   supabase: TypedClient,
   boardId: string,
