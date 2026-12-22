@@ -148,6 +148,24 @@ export async function updateTaskFields(supabase: TypedClient, task: Task): Promi
   if (error) throw error;
 }
 
+// La descripción no viaja con el tablero (fetchBoardState la omite por peso):
+// el modal de la tarea la pide al abrirse.
+export async function fetchTaskDescription(supabase: TypedClient, taskId: string): Promise<string | null> {
+  const { data, error } = await supabase.from("tasks").select("description").eq("id", taskId).single();
+  if (error) throw error;
+  return data.description;
+}
+
+export async function updateTaskDescription(
+  supabase: TypedClient,
+  taskId: string,
+  description: string | null
+): Promise<void> {
+  // .select().single() convierte en error un update que RLS dejó en 0 filas.
+  const { error } = await supabase.from("tasks").update({ description }).eq("id", taskId).select("id").single();
+  if (error) throw error;
+}
+
 export async function moveTaskRemote(
   supabase: TypedClient,
   taskId: string,

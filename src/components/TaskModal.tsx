@@ -16,6 +16,7 @@ import TaskMeetingSection from "./TaskMeetingSection";
 import TaskShareSection from "./TaskShareSection";
 import TaskChecklistSection from "./TaskChecklistSection";
 import TaskAttachmentsSection from "./TaskAttachmentsSection";
+import TaskDescriptionSection from "./TaskDescriptionSection";
 import TaskTagsSection from "./TaskTagsSection";
 import TaskActivitySection from "./TaskActivitySection";
 import TaskCommentsSection from "./TaskCommentsSection";
@@ -461,6 +462,8 @@ export default function TaskModal({
 
           {taskId ? (
             <>
+              <TaskDescriptionSection taskId={taskId} />
+
               <TaskTagsSection taskId={taskId} />
 
               {parentTask && (
